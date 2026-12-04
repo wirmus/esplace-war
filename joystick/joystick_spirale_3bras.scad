@@ -15,6 +15,10 @@ ep_lame      = 0.6;   // Épaisseur des lames (0.6 : bras courts, souplesse)
 arrondi      = 0.4;   // Rayon des congés aux jonctions bras/moyeu/anneau
 tours        = 0.6;   // Enroulement de chaque bras
 course       = 2;     // Déplacement visé ± (mm), pour vérif ci-dessous
+// --- BUTÉE (capot séparé, posé sur l'anneau) ---
+piece        = "tout"; // "spirale", "butee" ou "tout" (assemblage pour aperçu)
+ep_capot     = 1.2;   // Épaisseur du plateau de butée
+jeu_capot    = 0.5;   // Espace entre spirale et capot (les bras ne frottent pas)
 pas          = 120;   // Finesse de la spirale
 $fn = 64;
 
@@ -52,4 +56,18 @@ module joystick() {
     }
 }
 
-joystick();
+// Capot de butée : son trou laisse passer le canon de guidage avec ±course de jeu,
+// donc le canon tape le bord du trou avant que les bras se touchent.
+module butee() {
+    difference() {
+        cylinder(h=jeu_capot+ep_capot, r=r_ext);
+        translate([0,0,-1]) cylinder(h=jeu_capot+1, r=r_in);          // dégagement au-dessus des bras
+        translate([0,0,-1]) cylinder(h=jeu_capot+ep_capot+2, d=d_guide+2*course);
+    }
+}
+assert(h_guide > hauteur+jeu_capot+ep_capot, "h_guide trop court pour traverser la butée");
+assert(course < jeu, "Course > jeu entre bras : les bras se toucheraient avant la butée");
+
+if (piece=="spirale") joystick();
+else if (piece=="butee") translate([0,0,jeu_capot+ep_capot]) rotate([180,0,0]) butee(); // à plat pour l'impression
+else { joystick(); color("orange", 0.6) translate([0,0,hauteur]) butee(); }
