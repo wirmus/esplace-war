@@ -8,8 +8,8 @@ d_moyeu      = 4;     // Diamètre du moyeu central (mm)
 d_aimant     = 2;     // Aimant cylindrique : diamètre (mm)
 h_aimant     = 2;     // Aimant cylindrique : hauteur (mm)
 jeu_aimant   = 0.15;  // Jeu de logement (serré/collé) — à ajuster selon imprimante
-depasse      = 1;     // Le plot central dépasse de 1 mm au-dessus du capot de butée
-hauteur      = 3;     // Épaisseur de la spirale (mm)
+depasse      = 1;     // Le plot central dépasse de 1 mm au-dessus de la pièce
+hauteur      = 2;     // Épaisseur de la spirale (mm)
 
 d_guide      = 4;     // Diamètre du plot central plein (mm)
 nb_bras      = 3;     // Nombre de bras
@@ -18,11 +18,12 @@ arrondi      = 0.4;   // Rayon des congés aux jonctions bras/moyeu/anneau
 tours        = 0.6;   // Enroulement de chaque bras
 course       = 2;     // Déplacement visé ± (mm), pour vérif ci-dessous
 // --- BUTÉE (capot séparé, posé sur l'anneau) ---
-piece        = "tout"; // "spirale", "butee" ou "tout" (assemblage pour aperçu)
+avec_butee   = false; // true = capot de butée séparé (ajoute 1,7 mm de hauteur)
+piece        = "spirale"; // "spirale", "butee" ou "tout" (assemblage pour aperçu)
 ep_capot     = 1.2;   // Épaisseur du plateau de butée
 jeu_capot    = 0.5;   // Espace entre spirale et capot (les bras ne frottent pas)
-pas          = 120;
-h_guide = hauteur + jeu_capot + ep_capot + depasse;  // hauteur totale du plot   // Finesse de la spirale
+pas          = 120;   // Finesse de la spirale
+h_guide = hauteur + (avec_butee ? jeu_capot + ep_capot : 0) + depasse;  // hauteur totale du plot
 $fn = 64;
 
 r_ext = d_ext/2;
