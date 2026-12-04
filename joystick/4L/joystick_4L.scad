@@ -15,6 +15,8 @@ d_trou    = 0.6;   // Trou de blocage traversant
 marge_bloc= 0.9;   // Matière autour de la rainure
 course    = 2.0;   // Course visée ±
 eps_max   = 1.2;   // Allongement max admissible du fil en % (corde à piano ≈1,2 ; Nitinol ≈5)
+ep_couv   = 0.8;   // Épaisseur du couvercle-cale
+depasse   = 1.0;   // L'axe dépasse de X mm au-dessus du couvercle
 $fn = 48;
 
 r_ext = d_ext/2;
@@ -71,7 +73,20 @@ module fils() {
     }
 }
 
-module axe() { color("silver") translate([0,0,ep_fond + 0.1]) cylinder(h = h_tot + 1 - ep_fond - 0.1, d = d_axe); }
+// Couvercle-cale : posé sur la paroi, il plaque les fils dans leurs rainures.
+// Son trou central = axe + 2 × course : l'axe tape le bord à ±course, dans toutes les directions.
+module couvercle() {
+    difference() {
+        cylinder(h = ep_couv, r = r_ext);
+        translate([0,0,-1]) cylinder(h = ep_couv + 2, d = d_axe + 2*course);
+    }
+}
+echo(str("Trou de la cale = Ø", d_axe + 2*course, " mm  ->  course ±", course, " mm"));
+assert(c_coin - marge_bloc - d_fil > d_axe/2 + course, "L'axe toucherait une fixation avant la cale");
 
-piece = "tout"; // "boitier" pour l'export STL
-if (piece == "boitier") boitier(); else { boitier(); fils(); axe(); }
+module axe(dx = 0) { color("silver") translate([dx,0,ep_fond + 0.1]) cylinder(h = h_tot + ep_couv + depasse - ep_fond - 0.1, d = d_axe); }
+
+piece = "tout"; // "boitier", "couvercle" (export STL) ou "tout"
+if (piece == "boitier") boitier();
+else if (piece == "couvercle") couvercle();
+else { boitier(); fils(); axe(); color("orange", 0.5) translate([0,0,h_tot]) couvercle(); }
