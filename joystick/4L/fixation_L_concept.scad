@@ -7,7 +7,7 @@ d_fil      = 0.4;   // Diamètre du fil
 jeu_fil    = 0.1;   // Jeu de rainure (rainure = 0,5 mm)
 l_petit    = 5.8;   // Petit côté du L (dans la fixation)
 l_grand    = 7.5;   // Grand côté du L (libre, vers le centre)
-l_pli      = 1.0;   // Longueur du bout plié vers le bas
+l_pli      = 2.0;   // Bout plié vers le bas (traverse le fond, à replier dessous)
 ep_fond    = 1.0;   // Épaisseur du fond sous la fixation
 larg_bloc  = 2.0;   // Largeur du bloc de fixation
 h_bloc     = 1.6;   // Hauteur du bloc au-dessus du fond
@@ -25,8 +25,8 @@ module fixation() {
         }
         // rainure ouverte par le dessus, sur toute la longueur du petit côté
         translate([-rainure/2, -1, z_fil - rainure/2]) cube([rainure, l_petit + 1 + rainure/2, 10]);
-        // trou de blocage vertical au bout
-        translate([0, l_petit, z_fil - l_pli - 0.2]) cylinder(h = 10, d = d_trou);
+        // trou de blocage vertical au bout, traversant (le fil peut ressortir dessous et être replié)
+        translate([0, l_petit, -1]) cylinder(h = 10, d = d_trou);   // traversant
     }
 }
 
