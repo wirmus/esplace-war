@@ -5,11 +5,13 @@
 d_ext        = 16.5;  // Diamètre extérieur (mm) — max 16,5
 largeur_bord = 1.0;   // Largeur de l'anneau extérieur (mm)
 d_moyeu      = 4;     // Diamètre du moyeu central (mm)
-d_axe        = 2;     // Diamètre de l'axe qui passe au centre (mm)
-jeu_axe      = 0.25;  // Jeu axe/moyeu : l'axe tourne librement dans le moyeu
+d_aimant     = 2;     // Aimant cylindrique : diamètre (mm)
+h_aimant     = 2;     // Aimant cylindrique : hauteur (mm)
+jeu_aimant   = 0.15;  // Jeu de logement (serré/collé) — à ajuster selon imprimante
+depasse      = 1;     // Le plot central dépasse de 1 mm au-dessus du capot de butée
 hauteur      = 3;     // Épaisseur de la spirale (mm)
-h_guide      = 6;     // Hauteur du canon de guidage de l'axe (>= hauteur)
-d_guide      = 4;     // Diamètre extérieur du canon de guidage
+
+d_guide      = 4;     // Diamètre du plot central plein (mm)
 nb_bras      = 3;     // Nombre de bras
 ep_lame      = 0.6;   // Épaisseur des lames (0.6 : bras courts, souplesse)
 arrondi      = 0.4;   // Rayon des congés aux jonctions bras/moyeu/anneau
@@ -19,7 +21,8 @@ course       = 2;     // Déplacement visé ± (mm), pour vérif ci-dessous
 piece        = "tout"; // "spirale", "butee" ou "tout" (assemblage pour aperçu)
 ep_capot     = 1.2;   // Épaisseur du plateau de butée
 jeu_capot    = 0.5;   // Espace entre spirale et capot (les bras ne frottent pas)
-pas          = 120;   // Finesse de la spirale
+pas          = 120;
+h_guide = hauteur + jeu_capot + ep_capot + depasse;  // hauteur totale du plot   // Finesse de la spirale
 $fn = 64;
 
 r_ext = d_ext/2;
@@ -48,11 +51,12 @@ module joystick() {
                 circle(r=r_hub);
                 for (b=[0:nb_bras-1]) rotate(b*360/nb_bras) bras();
             }
-            // Canon de guidage : maintient l'axe droit
+            // Plot central plein : sa face du dessus, lisse, sert d'appui
+            // à la pièce du dessus qui glisse dessus (le plot peut tourner sans l'entraîner)
             cylinder(h=h_guide, d=d_guide);
         }
-        // Alésage lisse : l'axe tourne librement, donc il ne suit pas la rotation du moyeu
-        translate([0,0,-1]) cylinder(h=h_guide+2, d=d_axe+jeu_axe);
+        // Logement de l'aimant, ouvert par-dessous (côté capteur)
+        translate([0,0,-1]) cylinder(h=h_aimant+jeu_aimant+1, d=d_aimant+jeu_aimant);
     }
 }
 
@@ -65,7 +69,6 @@ module butee() {
         translate([0,0,-1]) cylinder(h=jeu_capot+ep_capot+2, d=d_guide+2*course);
     }
 }
-assert(h_guide > hauteur+jeu_capot+ep_capot, "h_guide trop court pour traverser la butée");
 assert(course < jeu, "Course > jeu entre bras : les bras se toucheraient avant la butée");
 
 if (piece=="spirale") joystick();
