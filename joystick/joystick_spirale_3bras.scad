@@ -2,8 +2,8 @@
 // Ouvrir dans OpenSCAD (gratuit, openscad.org) : F5 = aperçu, F6 = rendu, puis Fichier > Exporter > STL
 
 // --- PARAMÈTRES ---
-d_ext        = 16;    // Diamètre extérieur de l'anneau (mm) — max 16
-largeur_bord = 1.2;   // Largeur de l'anneau extérieur (mm)
+d_ext        = 16.5;  // Diamètre extérieur (mm) — max 16,5
+largeur_bord = 1.0;   // Largeur de l'anneau extérieur (mm)
 d_moyeu      = 4;     // Diamètre du moyeu central (mm)
 d_axe        = 2;     // Diamètre de l'axe qui passe au centre (mm)
 jeu_axe      = 0.25;  // Jeu axe/moyeu : l'axe tourne librement dans le moyeu
@@ -13,7 +13,7 @@ d_guide      = 4;     // Diamètre extérieur du canon de guidage
 nb_bras      = 3;     // Nombre de bras
 ep_lame      = 0.6;   // Épaisseur des lames (0.6 : bras courts, souplesse)
 arrondi      = 0.4;   // Rayon des congés aux jonctions bras/moyeu/anneau
-tours        = 0.55;  // Enroulement de chaque bras
+tours        = 0.6;   // Enroulement de chaque bras
 course       = 2;     // Déplacement visé ± (mm), pour vérif ci-dessous
 pas          = 120;   // Finesse de la spirale
 $fn = 64;
