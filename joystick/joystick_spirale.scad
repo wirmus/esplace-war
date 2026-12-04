@@ -5,10 +5,14 @@
 d_ext        = 16;    // Diamètre extérieur de l'anneau (mm) — max 16
 largeur_bord = 1.2;   // Largeur de l'anneau extérieur (mm)
 d_moyeu      = 4;     // Diamètre du moyeu central (mm)
-trou_manche  = 2;     // Trou central pour l'axe (0 = pas de trou)
-hauteur      = 3;     // Épaisseur de la pièce (mm)
+d_axe        = 2;     // Diamètre de l'axe qui passe au centre (mm)
+jeu_axe      = 0.25;  // Jeu axe/moyeu : l'axe tourne librement dans le moyeu
+hauteur      = 3;     // Épaisseur de la spirale (mm)
+h_guide      = 6;     // Hauteur du canon de guidage de l'axe (>= hauteur)
+d_guide      = 4;     // Diamètre extérieur du canon de guidage
 nb_bras      = 2;     // Nombre de bras
-ep_lame      = 0.6;   // Épaisseur des lames (≈ 1,5 × buse 0.4)
+ep_lame      = 0.8;   // Épaisseur des lames (2 × buse 0.4)
+arrondi      = 0.4;   // Rayon des congés aux jonctions bras/moyeu/anneau
 tours        = 0.8;   // Enroulement de chaque bras
 course       = 2;     // Déplacement visé ± (mm), pour vérif ci-dessous
 pas          = 120;   // Finesse de la spirale
@@ -33,12 +37,18 @@ module bras() {
 
 module joystick() {
     difference() {
-        linear_extrude(hauteur) union() {
-            difference() { circle(r=r_ext); circle(r=r_in); }
-            circle(r=r_hub);
-            for (b=[0:nb_bras-1]) rotate(b*360/nb_bras) bras();
+        union() {
+            // offset(-r) après offset(+r) = remplit les angles rentrants -> congés
+            linear_extrude(hauteur) offset(r=-arrondi) offset(r=arrondi) union() {
+                difference() { circle(r=r_ext); circle(r=r_in); }
+                circle(r=r_hub);
+                for (b=[0:nb_bras-1]) rotate(b*360/nb_bras) bras();
+            }
+            // Canon de guidage : maintient l'axe droit
+            cylinder(h=h_guide, d=d_guide);
         }
-        if (trou_manche > 0) translate([0,0,-1]) cylinder(h=hauteur+2, d=trou_manche);
+        // Alésage lisse : l'axe tourne librement, donc il ne suit pas la rotation du moyeu
+        translate([0,0,-1]) cylinder(h=h_guide+2, d=d_axe+jeu_axe);
     }
 }
 
